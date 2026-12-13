@@ -1251,4 +1251,3 @@ convert_lo_args (const std::string & pattern, int argc, lo_arg ** argv)
  *
  * vim: sw=4 ts=4 wm=4 et ft=cpp
  */
-

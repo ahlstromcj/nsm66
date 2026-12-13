@@ -6,7 +6,7 @@
 # \library     nsm66
 # \author      Chris Ahlstrom
 # \date        2025-01-29
-# \updates     2026-05-22
+# \updates     2026-12-10
 # \license     $XPC_SUITE_GPL_LICENSE$
 #
 #  This file is part of the "nsm66" library. It was part of the libs66
@@ -29,7 +29,7 @@
 
 project('nsm66',
    [ 'c', 'cpp' ],
-   version : '0.1',
+   version : '0.2',
    license : 'GPLv3',
    meson_version : '>=1.4.0',
    default_options : [
@@ -62,7 +62,7 @@ endif
 nsm66_pkg_description = 'Refactors Seq66 NSM support modules.'
 nsm66_pkg_version = meson.project_version()
 nsm66_api_version = '0.1'
-nsm66_info_date = '2026-05-22'
+nsm66_info_date = '2026-12-10'
 nsm66_info_build_type = get_option('buildtype')
 nsm66_info_build_root = meson.project_build_root()
 nsm66_info_lib_type = get_option('default_library')
@@ -272,7 +272,7 @@ endif
 
 if nsm66_use_potext
 
-   nsm66_library_build = library(
+   nsm66_library_build = both_libraries(
       nsm66_project_base,
       libnsm66_sources,
       install : not nsm66_subproj,
@@ -290,7 +290,7 @@ if nsm66_use_potext
 
 else
 
-   nsm66_library_build = library(
+   nsm66_library_build = both_libraries(
       nsm66_project_base,
       libnsm66_sources,
       install : not nsm66_subproj,

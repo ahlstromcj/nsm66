@@ -696,66 +696,17 @@ make_session_root (std::string & outdirectory)
 
 /**
  * Convert a symbolic string of a JACK connection into an actual data struct
- * patch_record.
- *
- *  The name of the patch file is like this: "JACKPatch.nLWNW.jackpatch".
- *
- *  Examples of patches in this file. All items are one-liners, even if long:
- *
- *      PulseAudio JACK Sink:front-left |> system:playback_1
- *
- *      a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1 |>
- *              seq66.nPSLM:a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1
- *
- *      seq66.nPSLM:a2j:Launchpad Mini (playback): Launchpad Mini MIDI 1 |>
- *              a2j:Launchpad Mini (playback): Launchpad Mini MIDI 1
- *
- *      seq66.nPSLM:fluidsynth-midi:midi_00 |> fluidsynth-midi:midi_00
- *
- *          ----------------------------------------- left client
- *         |       ---------------------------------- left port
- *         |      |
- *         |      |                ------------------ right client
- *         |      |               |       ----------- right port
- *         |      |               |      |
- *         v      v               v      v
- *      " %m[^:]:%m[^|] |%1[<>|] %m[^:]:%m[^\n]",
- *       ^ ^ ^  ^   ^   ^ ^ ^^    ^
- *       | | |  |   |   | | dir   |
- *       | | |  |   |   | |        -----> The rest are simple.
- *       | | |  |   |   |  ----> Get only one of the <, >, or | characters.
- *       | | |  |   |    ------> Absorb the pipe
- *       | | |  |    ----------> Fetch all characters up to the pipe
- *       | | |   --------------> Absorb the colon
- *       | |  -----------------> See "[^:]" notes below
- *       |  -------------------> A character pointer allocated by sscanf()
- *        ---------------------> Throw-away white space
- *
- *  "[^:]"
- *
- *      This token suppresses white-space scanning. The characters in the
- *      square brackets are the characters to be accepted as data; but here,
- *      the "^:" means "accept all characters that are not a colon".
- *
- *  Issue:
- *
- *      One issue is that, with a2jmidid running (on older JACK setups),
- *      the client-name itself will have a colon, screwing up the parsing
- *      above.
+ * patch_record. See the commentary in the banner for the process_patch()
+ * function, newer way to process them.
  *
  *  At some point we would like to use something a bit easier to read, such
  *  as the INI or JSON formats. XML, as used in ajsnapshot, is overkill.
- *
- *  The 5 elements processed are the source client and port, the destination
- *  client and port, and the directional indicator ("<", ">", and "|>".
  *
  * \return
  *      Returns 0 if the 5 elements were not found. Returns -1 if an EOF was
  *      encountered.
  *
  * WARNING: ISO C++11 doesn't support the 'm' scanf() flag.
- *
- * TODO: write a test for this function
  */
 
 #pragma GCC diagnostic push
@@ -1031,6 +982,67 @@ extract_client_port
     return result;
 }
 
+/**
+ * Convert a symbolic string of a JACK connection into an actual data struct
+ * patch_record.
+ *
+ *  The name of the patch file is like this: "JACKPatch.nLWNW.jackpatch".
+ *
+ *  Examples of patches in this file. All items are one-liners, even if long:
+ *
+ *      PulseAudio JACK Sink:front-left |> system:playback_1
+ *
+ *      a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1 |>
+ *              seq66.nPSLM:a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1
+ *
+ *      seq66.nPSLM:a2j:Launchpad Mini (playback): Launchpad Mini MIDI 1 |>
+ *              a2j:Launchpad Mini (playback): Launchpad Mini MIDI 1
+ *
+ *      seq66.nPSLM:fluidsynth-midi:midi_00 |> fluidsynth-midi:midi_00
+ *
+ *          ----------------------------------------- left client
+ *         |       ---------------------------------- left port
+ *         |      |
+ *         |      |                ------------------ right client
+ *         |      |               |       ----------- right port
+ *         |      |               |      |
+ *         v      v               v      v
+ *      " %m[^:]:%m[^|] |%1[<>|] %m[^:]:%m[^\n]",
+ *       ^ ^ ^  ^   ^   ^ ^ ^^    ^
+ *       | | |  |   |   | | dir   |
+ *       | | |  |   |   | |        -----> The rest are simple.
+ *       | | |  |   |   |  ----> Get only one of the <, >, or | characters.
+ *       | | |  |   |    ------> Absorb the pipe
+ *       | | |  |    ----------> Fetch all characters up to the pipe
+ *       | | |   --------------> Absorb the colon
+ *       | |  -----------------> See "[^:]" notes below
+ *       |  -------------------> A character pointer allocated by sscanf()
+ *        ---------------------> Throw-away white space
+ *
+ *  "[^:]"
+ *
+ *      This token suppresses white-space scanning. The characters in the
+ *      square brackets are the characters to be accepted as data; but here,
+ *      the "^:" means "accept all characters that are not a colon".
+ *
+ *  Issue:
+ *
+ *      One issue is that, with a2jmidid running (on older JACK setups),
+ *      the client-name itself will have a colon, screwing up the parsing
+ *      above.
+ *
+ *  At some point we would like to use something a bit easier to read, such
+ *  as the INI or JSON formats. XML, as used in ajsnapshot, is overkill.
+ *
+ *  The 5 elements processed are the source client and port, the destination
+ *  client and port, and the directional indicator ("<", ">", and "|>".
+ *
+ * \return
+ *      Returns 0 if the 5 elements were not found. Returns -1 if an EOF was
+ *      encountered.
+ */
+
+
 patch_direction
 process_patch
 (
@@ -1129,4 +1141,3 @@ extract_port_name (const std::string & fullname)
  *
  * vim: sw=4 ts=4 wm=4 et ft=cpp
  */
-

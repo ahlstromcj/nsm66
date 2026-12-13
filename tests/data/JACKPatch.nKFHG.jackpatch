@@ -1,0 +1,10 @@
+PipeWire:midi_playback_1                 |> system:midi_playback_1
+PipeWire:playback_FL                     |> system:playback_1
+PipeWire:playback_FR                     |> system:playback_2
+seq66.nOBRW:system:midi_playback_2       |> system:midi_playback_2
+seq66.nOBRW:system:midi_playback_3       |> system:midi_playback_3
+seq66.nOBRW:system:midi_playback_4       |> system:midi_playback_4
+seq66.nOBRW:system:midi_playback_5       |> system:midi_playback_5
+system:capture_1                         |> PipeWire:capture_FL
+system:capture_2                         |> PipeWire:capture_FR
+system:midi_capture_1                    |> PipeWire:midi_capture_1

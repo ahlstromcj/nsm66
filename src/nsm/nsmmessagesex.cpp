@@ -317,13 +317,12 @@ static osc::taglist s_non_taglist =
     osc::tag::stripbynumber
 };
 
-#endif          // USE_THIS_CODE
+#endif      // USE_THIS_CODE
 
 }           // namespace nsm
 
 /*
-* nsmmessagesex.cpp
-*
-* vim: sw=4 ts=4 wm=4 et nowrap ft=cpp
-*/
-
+ * nsmmessagesex.cpp
+ *
+ * vim: sw=4 ts=4 wm=4 et nowrap ft=cpp
+ */

@@ -334,7 +334,7 @@ run_test_session_root ()
  *  Taken from "tests/data/test.jackpatch"
  */
 
-static const lib66::tokenization patches =
+const lib66::tokenization s_patches
 {
     "a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1 "
         "|> seq66.nPSLM:a2j:Launchpad Mini (capture): Launchpad Mini MIDI 1",
@@ -359,6 +359,100 @@ static const lib66::tokenization patches =
     "seq66.nPSLM:fluidsynth-midi:midi_00      |> fluidsynth-midi:midi_00"
 };
 
+/**
+ *  Taken from "JACKPatch.nKFHG.jackpatch".
+ */
+
+const lib66::tokenization s_patches_2
+{
+    "PipeWire:midi_playback_1                 |> system:midi_playback_1",
+    "PipeWire:playback_FL                     |> system:playback_1",
+    "PipeWire:playback_FR                     |> system:playback_2",
+    "seq66.nOBRW:system:midi_playback_2       |> system:midi_playback_2",
+    "seq66.nOBRW:system:midi_playback_3       |> system:midi_playback_3",
+    "seq66.nOBRW:system:midi_playback_4       |> system:midi_playback_4",
+    "seq66.nOBRW:system:midi_playback_5       |> system:midi_playback_5",
+    "system:capture_1                         |> PipeWire:capture_FL",
+    "system:capture_2                         |> PipeWire:capture_FR",
+    "system:midi_capture_1                    |> PipeWire:midi_capture_1"
+};
+
+const lib66::tokenization s_patches_new
+{
+    "%NSM Patch",
+    "",
+    "# An alternate NSM patch file, denoted by the first line.",
+    "# This sample comes from JACK with connections made through",
+    "# qjackctl without a2jmidid running. While newer JACK versions",
+    "# do not need a2jmidid, qjackctl does.",
+    "",
+    "# direction set movement to the left, right, or duplex (both ways)"
+    "# The symbols are '<--', '-->', and '<->'."
+    "",
+    "# The format is adapted in part to avoid long lines of text.",
+    "",
+    "[Buss 0]",
+    "",
+    "direction = -->",
+    "left = PipeWire:midi_playback_1",
+    "right = system:midi_playback_1",
+    "",
+    "[Buss 1]",
+    "",
+    "direction = -->",
+    "left = PipeWire:playback_FL",
+    "right = system:playback_1",
+    "",
+    "[Buss 2]",
+    "",
+    "direction = -->",
+    "left = PipeWire:playback_FR",
+    "right = system:playback_2",
+    "",
+    "[Buss 3]",
+    "",
+    "direction = -->",
+    "left = seq66.nOBRW:system:midi_playback_2",
+    "right = system:midi_playback_2",
+    "",
+    "[Buss 4]",
+    "",
+    "direction = -->",
+    "left = seq66.nOBRW:system:midi_playback_3",
+    "right = system:midi_playback_3",
+    "",
+    "[Buss 5]",
+    "",
+    "direction = -->",
+    "left = seq66.nOBRW:system:midi_playback_4",
+    "right = system:midi_playback_4",
+    "",
+    "[Buss 6]",
+    "",
+    "direction = -->",
+    "left = seq66.nOBRW:system:midi_playback_5",
+    "right = system:midi_playback_5",
+    "",
+    "[Buss 7]",
+    "",
+    "direction = -->",
+    "left = system:capture_1",
+    "right = PipeWire:capture_FL",
+
+    "",
+    "[Buss 8]",
+    "",
+    "direction = -->",
+    "left = system:capture_2",
+    "right = PipeWire:capture_FR",
+    "",
+    "[Buss 9]",
+    "",
+    "direction = -->",
+    "left = system:midi_capture_1",
+    "right = PipeWire:midi_capture_1"
+};
+
 #if defined USE_PROCESS_PATCH_SSCANF
 
 /**
@@ -372,7 +466,7 @@ run_test_process_patch_sscanf ()
 {
     bool result = true;
     int index = 0;
-    for (const auto & p : patches)
+    for (const auto & p : s_patches)
     {
         std::string left_client;
         std::string left_port;
@@ -425,7 +519,7 @@ run_test_process_patch ()
 {
     bool result = true;
     int index = 0;
-    for (const auto & p : patches)
+    for (const auto & p : s_patches)
     {
         std::string left_client;
         std::string left_port;
@@ -462,7 +556,7 @@ run_test_extract_patch_line ()
 {
     bool result = true;
     int index = 0;
-    for (const auto & p : patches)
+    for (const auto & p : s_patches)
     {
         std::string left_client_port;
         std::string right_client_port;
@@ -823,4 +917,3 @@ main (int argc, char * argv [])
  *
  * vim: sw=4 ts=4 wm=4 et ft=cpp
  */
-
