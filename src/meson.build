@@ -6,7 +6,7 @@
 # \library     nsm66
 # \author      Chris Ahlstrom
 # \date        2025-01-29
-# \updates     2025-03-24
+# \updates     2026-12-17
 # \license     $XPC_SUITE_GPL_LICENSE$
 #
 #  This file is part of the "nsm66" library. See the top-level meson.build
@@ -17,11 +17,15 @@
 #     -  src. The main include directory for non-namespace code.
 #     -  src/nsm. The main files of this library.
 #
+# 'nsm/helpers.cpp' is now OBSOLETE.
+#
+#  OBSOLETE. Replaced by the XDG files and formats modules in the
+#            cfg66 project.
+#
 #-----------------------------------------------------------------------------
 
 libnsm66_sources += files(
    'nsm66.cpp',
-   'nsm/helpers.cpp',
    'nsm/nsmbase.cpp',
    'nsm/nsmclient.cpp',
    'nsm/nsmcontroller.cpp',

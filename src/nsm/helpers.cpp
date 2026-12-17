@@ -27,13 +27,16 @@
  * \library       helpers application
  * \author        Chris Ahlstrom and other authors; see documentation
  * \date          2025-03-03
- * \updates       2025-04-20
+ * \updates       2026-12-17
  * \version       $Revision$
  * \license       GNU GPL v2 or above
  *
  *   This module contains functions extracted from the various NSM
  *   programs and placed here for re-use and to enhance the readability
  *   of the program code.
+ *
+ *   OBSOLETE. Replaced by the XDG files and formats modules in the
+ *             cfg66 project.
  */
 
 #include <algorithm>                    /* std::find()                      */
@@ -46,11 +49,16 @@
 
 #include "c_macros.h"
 #include "cpp_types.hpp"                /* lib66::tokenization alias        */
-#include "nsm/helpers.hpp"              /* functions in this module         */
 #include "util/filefunctions.hpp"       /* cfg66: util::file_write_lines()  */
 #include "util/ftswalker.hpp"           /* util::ftswalker class & funcs    */
 #include "util/msgfunctions.hpp"        /* cfg66: util::string_asprintf()   */
 #include "util/strfunctions.hpp"        /* cfg66: util::simple_hash()       */
+#include "xdg/files.hpp"                /* cfg66: xdg::functions...         */
+#include "xdg/formats.hpp"              /* cfg66: xdg::functions...         */
+
+#if 0
+#include "nsm/helpers.hpp"              /* functions in this module         */
+#endif
 
 namespace nsm
 {
@@ -344,7 +352,7 @@ delete_lock_file (const std::string & filename)
 }
 
 /**
- *  A helper function for parse_session_triplet(). It tries to scan the
+ *  A helper function for xdg::parse_session_triplet(). It tries to scan the
  *  file and create a list of client specifications.
  *  Copying not an issue here.
  *
@@ -370,7 +378,7 @@ bool
 parse_session_triplet
 (
     const std::string & line,
-    session_triplet & destination
+    xdg::session_triplet & destination
 )
 {
     lib66::tokenization tokens = util::tokenize(line, ":");
@@ -386,11 +394,11 @@ parse_session_triplet
 
 /**
  *  Converts the triplet structure to the format shown above
- *  in parse_session_triplet().
+ *  in xdg::parse_session_triplet().
  */
 
 std::string
-session_triplet_to_string (const session_triplet & t)
+session_triplet_to_string (const xdg::session_triplet & t)
 {
     std::string result;
     bool ok =
@@ -412,21 +420,21 @@ session_triplet_to_string (const session_triplet & t)
 
 /**
  *  A helper function for load_session_file(). It tries to scan the
- *  session_triplets line-by-line, storing them in a vector.
+ *  xdg::session_triplets line-by-line, storing them in a vector.
  */
 
-session_triplets __attribute__((used))
+xdg::session_triplets __attribute__((used))
 parse_session_lines (const std::string & sessionfile)
 {
-    session_triplets result;
+    xdg::session_triplets result;
     lib66::tokenization lines;
     bool ok = util::file_read_lines(sessionfile, lines, true);  /* trim */
     if (ok)
     {
         for (const auto & line : lines)
         {
-            session_triplet lineitem;
-            if (parse_session_triplet(line, lineitem))
+            xdg::session_triplet lineitem;
+            if (xdg::parse_session_triplet(line, lineitem))
                 result.push_back(lineitem);
             else
                 break;
@@ -467,7 +475,7 @@ parse_session_lines (const std::string & sessionfile)
 bool
 make_xdg_runtime_lock_directory (std::string & lockfiledir)
 {
-    std::string dirtemp = util::get_xdg_runtime_directory("nsm");
+    std::string dirtemp = xdg::get_xdg_runtime_directory("nsm");
     bool result = ! dirtemp.empty();
     if (result)
     {
@@ -517,7 +525,7 @@ std::string
 lookup_active_nsmd_url ()
 {
     std::string result;
-    std::string runtimedir = util::get_xdg_runtime_directory("nsm", "d");
+    std::string runtimedir = xdg::get_xdg_runtime_directory("nsm", "d");
     if (! runtimedir.empty())
     {
         util::ftswalker walker(runtimedir);
@@ -546,7 +554,7 @@ std::string
 get_daemon_pid_file ()
 {
     std::string result;
-    std::string daemondir = util::get_xdg_runtime_directory("nsm", "d");
+    std::string daemondir = xdg::get_xdg_runtime_directory("nsm", "d");
     if (! daemondir.empty())
     {
         result = util::string_asprintf
@@ -712,7 +720,7 @@ make_session_root (std::string & outdirectory)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat"
 
-patch_direction
+xdg::patch_direction
 process_patch_sscanf
 (
     const std::string & patch,
@@ -722,7 +730,7 @@ process_patch_sscanf
     std::string & right_port
 )
 {
-    patch_direction result = patch_direction::error;    /* be pessimistic   */
+    xdg::patch_direction result = xdg::patch_direction::error;    /* be pessimistic   */
     left_client.clear();
     left_port.clear();
     right_client.clear();
@@ -760,24 +768,24 @@ process_patch_sscanf
         {
             case '<':               /* this character is not used, AFAICT   */
 
-                result = patch_direction::left;
+                result = xdg::patch_direction::left;
                 break;
 
             case '>':
 
-                result = patch_direction::right;
+                result = xdg::patch_direction::right;
                 break;
 
             case '|':
 
-                result = patch_direction::duplex;
+                result = xdg::patch_direction::duplex;
                 break;
 
             default:
 
                 break;
         }
-        if (result != patch_direction::error)
+        if (result != xdg::patch_direction::error)
         {
             left_client = leftc;
             left_port = leftp;
@@ -845,7 +853,7 @@ extract_client_port_sscanf
  *  This function grabs the left and right sides of the direction separator.
  */
 
-patch_direction
+xdg::patch_direction
 extract_patch_line
 (
     const std::string & patch,
@@ -853,7 +861,7 @@ extract_patch_line
     std::string & rightside
 )
 {
-    patch_direction result = patch_direction::error;    /* be pessimistic   */
+    xdg::patch_direction result = xdg::patch_direction::error;    /* be pessimistic   */
     if (! patch.empty())
     {
         std::string::size_type leftposend = patch.find_first_of("<|>");
@@ -867,13 +875,13 @@ extract_patch_line
             leftpart = util::trim(leftpart);
             rightpart = util::trim(rightpart);
             if (separator == "<|")
-                result = patch_direction::left;
+                result = xdg::patch_direction::left;
             else if (separator == "||")
-                result = patch_direction::duplex;
+                result = xdg::patch_direction::duplex;
             else if (separator == "|>")
-                result = patch_direction::right;
+                result = xdg::patch_direction::right;
 
-            if (result != patch_direction::error)
+            if (result != xdg::patch_direction::error)
             {
                 leftside = leftpart;
                 rightside = rightpart;
@@ -1043,7 +1051,7 @@ extract_client_port
  */
 
 
-patch_direction
+xdg::patch_direction
 process_patch
 (
     const std::string & patch,
@@ -1060,8 +1068,8 @@ process_patch
 
     std::string leftside;
     std::string rightside;
-    patch_direction result = extract_patch_line(patch, leftside, rightside);
-    if (result != patch_direction::error)
+    xdg::patch_direction result = extract_patch_line(patch, leftside, rightside);
+    if (result != xdg::patch_direction::error)
     {
         std::string clientname;
         std::string portname;
@@ -1077,10 +1085,10 @@ process_patch
                 right_port = portname;
             }
             else
-                result = patch_direction::error;
+                result = xdg::patch_direction::error;
         }
         else
-            result = patch_direction::error;
+            result = xdg::patch_direction::error;
     }
     return result;
 }

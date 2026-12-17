@@ -24,7 +24,7 @@
  * \library       nsm66
  * \author        Chris Ahlstrom
  * \date          2025-01-29
- * \updates       2025-03-20
+ * \updates       2026-12-17
  * \license       See above.
  *
  * Instructions:
@@ -41,11 +41,16 @@
 #include "nsm66.hpp"                    /* nsm66_version()                  */
 #include "cfg/appinfo.hpp"              /* cfg::appinfo                     */
 #include "cli/parser.hpp"               /* cli::parser, etc.                */
-#include "nsm/helpers.hpp"              /* nsm::functions_to_test()         */
 #include "util/filefunctions.hpp"       /* util::get_current_directory()    */
 #include "util/ftswalker.hpp"           /* util::get_current_directory()    */
 #include "util/msgfunctions.hpp"        /* util::error_message() etc.       */
 #include "util/strfunctions.hpp"        /* the V() macro                    */
+#include "xdg/files.hpp"                /* xdg::file functions              */
+#include "xdg/formats.hpp"              /* xdg::formats functions           */
+
+#if 0
+#include "nsm/helpers.hpp"              /* nsm::functions_to_test()         */
+#endif
 
 namespace       // anonymous
 {
@@ -56,18 +61,18 @@ namespace       // anonymous
 
 enum class test
 {
-    rand_id,                            /* nsm::generate_client_id()        */
-    mkpath,                             /* nsm::mkpath()                    */
-    lockfile_dir,                       /* nsm::make_xdg_runtime_lock_...() */
-    lockfile_name,                      /* nsm::get_lock_file_name()        */
-    triplets,                           /* nsm::parse_session_lines()       */
-    daemon_dir,                         /* nsm::make_daemon_directory()     */
-    session_root,                       /* nsm::make_session_root()         */
-#if defined USE_PROCESS_PATCH_SSCANF
-    process_patch_sscanf,               /* nsm::process_patch_sscanf()      */
+    rand_id,                            /* xdg::generate_client_id()        */
+    mkpath,                             /* xdg::mkpath()                    */
+    lockfile_dir,                       /* xdg::make_xdg_runtime_lock_...() */
+    lockfile_name,                      /* xdg::get_lock_file_name()        */
+    triplets,                           /* xdg::parse_session_lines()       */
+    daemon_dir,                         /* xdg::make_daemon_directory()     */
+    session_root,                       /* xdg::make_session_root()         */
+#if defined USE_PROCESS_PATCH_SSCANF    /* no longer available              */
+    process_patch_sscanf,               /* xdg::process_patch_sscanf()      */
 #endif
-    process_patch,                      /* nsm::process_patch()             */
-    extract_patch_line,                 /* nsm::extract_patch_line()        */
+    process_patch,                      /* xdg::process_patch()             */
+    extract_patch_line,                 /* xdg::extract_patch_line()        */
     all
 };
 
@@ -83,7 +88,7 @@ enum class test
 bool
 run_test_rand_id ()
 {
-    std::string bad = nsm::generate_client_id("hello");
+    std::string bad = xdg::generate_client_id("hello");
     bool result = bad.empty();
     if (result)
     {
@@ -92,7 +97,7 @@ run_test_rand_id ()
 
         for (int i = 0; i < 5; ++i)
         {
-            std::string rs = nsm::generate_client_id("n----");
+            std::string rs = xdg::generate_client_id("n----");
             if (rs.empty())
                 return false;
 
@@ -106,7 +111,7 @@ run_test_rand_id ()
         }
         for (int i = 0; i < 5; ++i)
         {
-            std::string rs = nsm::generate_client_id("[-------]");
+            std::string rs = xdg::generate_client_id("[-------]");
             if (rs.empty())
                 return false;
 
@@ -131,13 +136,13 @@ run_test_mkpath ()
 
     static std::string s_path { "./build/tests/data/hello/" };
     static std::string s_path_partial { "./build/tests/data/" };
-    bool result = nsm::mkpath(s_path, false);
+    bool result = xdg::mkpath(s_path, false);
     if (result)
     {
         result = util::file_is_directory(s_path_partial);
         if (result)
         {
-            result = nsm::mkpath(s_path);
+            result = xdg::mkpath(s_path);
             if (result)
                 result = util::file_is_directory(s_path);
         }
@@ -157,7 +162,7 @@ bool
 run_test_lockfile_dir ()
 {
     std::string xdgdir;
-    bool result = nsm::make_xdg_runtime_lock_directory(xdgdir);
+    bool result = xdg::make_xdg_runtime_lock_directory(xdgdir, "nsm");
     if (result)
     {
         if (util::verbose())
@@ -187,7 +192,7 @@ run_test_lockfile_dir ()
 
 /**
  *  Normally, the lock directory is obtained by
- *  nsm::get_xdg_runtime_lock_directory() [tested later].
+ *  xdg::get_xdg_runtime_lock_directory() [tested later].
  *  Here, we make up a local directory to be assembled from parts that
  *  we've just made up, that roughly correspond to the real thing.
  *  Here's the real values:
@@ -222,7 +227,7 @@ run_test_lockfile_name ()
         "/home/username/.local/share/nsm/2025-01-26"
     };
     static std::string s_url { "osc.udp://hostname:14143" };
-    std::string lfn = nsm::get_lock_file_name
+    std::string lfn = xdg::get_lock_file_name
     (
         s_lock_dir,                 // const std::string & lockdirectory
         s_session_name,             // const std::string & sessionname,
@@ -244,12 +249,12 @@ run_test_lockfile_name ()
         if (result)
         {
             util::info_message("Lock file", lfn);
-            result = nsm::write_lock_file(lfn, s_absolute_path, s_url);
+            result = xdg::write_lock_file(lfn, s_absolute_path, s_url);
             if (result)
             {
                 std::string locktext = util::file_read_string(lfn);
                 util::info_message("Lock contents", locktext);
-                result = nsm::delete_lock_file(lfn);
+                result = xdg::delete_lock_file(lfn);
             }
         }
     }
@@ -264,13 +269,13 @@ bool
 run_test_triplets ()
 {
     static std::string s_session_file { "tests/data/session.nsm" };
-    nsm::session_triplets trips = nsm::parse_session_lines(s_session_file);
+    xdg::session_triplets trips = xdg::parse_session_lines(s_session_file);
     bool result = ! trips.empty();
     if (result)
     {
         for (const auto & t : trips)
         {
-            std::string triplet = nsm::session_triplet_to_string(t);
+            std::string triplet = xdg::session_triplet_to_string(t);
             result = ! triplet.empty();
             if (result)
             {
@@ -298,7 +303,7 @@ run_test_daemon_dir ()
 
     const std::string basedir { "build/tests/data/hello" };
     std::string daemondir;
-    bool result = nsm::make_daemon_directory(basedir, daemondir);
+    bool result = xdg::make_daemon_directory(daemondir, basedir);
     if (result)
     {
         std::string expected_dir = basedir + "/d";
@@ -317,7 +322,7 @@ bool
 run_test_session_root ()
 {
     std::string session_root_dir;
-    bool result = nsm::make_session_root(session_root_dir);
+    bool result = xdg::make_local_session_root(session_root_dir, "nsm");
     if (result)
     {
         /*
@@ -453,61 +458,6 @@ const lib66::tokenization s_patches_new
     "right = PipeWire:midi_capture_1"
 };
 
-#if defined USE_PROCESS_PATCH_SSCANF
-
-/**
- *  Parses the list above, and displays each client:port pair as "client+port",
- *  which reveals that sscanf() parsing fails for the pairs created by
- *  a2jmidid.
- */
-
-bool
-run_test_process_patch_sscanf ()
-{
-    bool result = true;
-    int index = 0;
-    for (const auto & p : s_patches)
-    {
-        std::string left_client;
-        std::string left_port;
-        std::string right_client;
-        std::string right_port;
-        nsm::patch_direction pdresult = nsm::process_patch_sscanf
-        (
-            p, left_client, left_port, right_client, right_port
-        );
-        if (pdresult != nsm::patch_direction::error)
-        {
-            util::info_printf
-            (
-                "[%2d]\n"
-                " Left: %s+%s\n"
-                "Right: %s+%s\n",
-                index, V(left_client), V(left_port),
-                V(right_client), V(right_port)
-            );
-        }
-        else
-        {
-            util::error_message("Bad patch", p);
-            result = false;
-            break;
-        }
-        ++index;
-    }
-    if (result && ! util::verbose())
-    {
-        util::status_message("This test passes, but sscanf() parsing has issues");
-        util::status_message
-        (
-            "Run with --verbose to see the '+' client/port separators\n"
-        );
-    }
-    return result;
-}
-
-#endif  // defined USE_PROCESS_PATCH_SSCANF
-
 /**
  *  Parses the list above, and displays each client:port pair as "client+port",
  *  which reveals that sscanf() parsing fails for the pairs created by
@@ -525,11 +475,11 @@ run_test_process_patch ()
         std::string left_port;
         std::string right_client;
         std::string right_port;
-        nsm::patch_direction pdresult = nsm::process_patch
+        xdg::patch_direction pdresult = xdg::process_patch
         (
             p, left_client, left_port, right_client, right_port
         );
-        if (pdresult != nsm::patch_direction::error)
+        if (pdresult != xdg::patch_direction::error)
         {
             util::info_printf
             (
@@ -560,11 +510,11 @@ run_test_extract_patch_line ()
     {
         std::string left_client_port;
         std::string right_client_port;
-        nsm::patch_direction pdresult = nsm::extract_patch_line
+        xdg::patch_direction pdresult = xdg::extract_patch_line
         (
             p, left_client_port, right_client_port
         );
-        if (pdresult != nsm::patch_direction::error)
+        if (pdresult != xdg::patch_direction::error)
         {
             util::info_printf
             (
@@ -581,7 +531,7 @@ run_test_extract_patch_line ()
 
             std::string clientname;
             std::string portname;
-            result = nsm::extract_client_port
+            result = xdg::extract_client_port
             (
                 left_client_port, clientname, portname
             );
@@ -592,7 +542,7 @@ run_test_extract_patch_line ()
                     "Left: '%s':'%s'",
                     V(clientname), V(portname)
                 );
-                result = nsm::extract_client_port
+                result = xdg::extract_client_port
                 (
                     right_client_port, clientname, portname
                 );

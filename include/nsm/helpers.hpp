@@ -30,12 +30,15 @@
  * \library       helpers application
  * \author        Chris Ahlstrom and other authors; see documentation
  * \date          2025-03-01
- * \updates       2025-04-20
+ * \updates       2026-12-17
  * \version       $Revision$
  * \license       GNU GPL v2 or above
  *
  *   Declares functions and data items for working with port names, random
  *   numbers, various NSM files and directories, and parsing.
+ *
+ *   OBSOLETE. Replaced by the XDG files and formats modules in the
+ *             cfg66 project.
  */
 
 #include <vector>                       /* std::vector<>                    */
